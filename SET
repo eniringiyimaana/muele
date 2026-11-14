@@ -1,0 +1,2 @@
+Fixed line 601: subject_id NOT NULL - line 601: fk_tt_subject CASCADE - NULL
+Done!

@@ -1,0 +1,43 @@
+# Muele LMS - URL Rewriting
+# Route all requests through index.php
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Redirect Trailing Slashes
+    RewriteRule ^(.*)/$ /$1 [R=301,L]
+
+    # Send Requests To Front Controller
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [L]
+</IfModule>
+
+# Security: Prevent access to sensitive files
+<FilesMatch "\.(env|ini|log|sql|md|json|lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Security: Prevent directory listing
+Options -Indexes
+
+# Security: Set default charset
+AddDefaultCharset UTF-8
+
+# Security: MIME type sniffing protection
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Max upload size
+php_value upload_max_filesize 50M
+php_value post_max_size 50M
+php_value max_execution_time 300
